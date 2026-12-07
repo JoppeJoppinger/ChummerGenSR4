@@ -1,5 +1,9 @@
 # Web-Migration: Entwicklungsstand
 
+## Verifizierter Stand vom 07.12.2026
+
+Die aktuelle Bestandsaufnahme mit Funktionsinventar, Prüfergebnissen und verbindlicher Paketfolge steht in [MIGRATION-PLAN.md](MIGRATION-PLAN.md). Der Web-/Test-Build besteht ohne Warnungen; die Nicht-Browser-Testbasis ist noch nicht grün (206 bestanden, 46 fehlgeschlagen, 3 übersprungen). 45 Fehler entstehen durch eine Windows-Anwendungssteuerungsrichtlinie, ein weiterer durch einen absoluten Fixture-Pfad. Eine aktuelle Browser- oder Betriebsfreigabe liegt nicht vor. Die folgenden Meilensteine beschreiben implementierte Teilstände, keine vollständige fachliche Abnahme. Insbesondere ist die zentrale CharacterEngine noch nicht im Web-Speicherpfad verdrahtet.
+
 ## Meilenstein 1: Funktionsinventar
 
 Die priorisierte Funktionsmatrix mit Legacy-Belegen, Abnahmekriterien, Testscheiben und Risiken steht in [MIGRATION-FUNCTION-MATRIX.md](MIGRATION-FUNCTION-MATRIX.md). Der Bestand nutzt .NET Framework 4.8/WinForms, `.chum`-XML-Charaktere, XML-Regel- und Sprachkataloge, XSLT-Ausgabe und SOAP-Integrationen. `frmTest.cs` ist kein automatisiertes Testprojekt. Die Matrix kennzeichnet alle Webfunktionen bis zur Abnahme als offen.
@@ -26,7 +30,7 @@ Die Standardbindung ist nur für lokale Entwicklung gedacht. Die Anwendung noch 
 ## Meilenstein 3: Konten, Eigentümerschutz und SQLite
 
 - ASP.NET Core Identity speichert Benutzer und Rollen `Administrator`/`User`; ASP.NET Core Cookie-Authentifizierung und die mitgelieferten Konto-Seiten decken Registrierung, Anmeldung, Abmeldung und Kontoeinstellungen ab.
-- Neue Registrierungen erhalten ausschließlich die normale `User`-Rolle. Passwörter verlangen mindestens zwölf Zeichen mit Groß-/Kleinbuchstaben, Ziffer und Sonderzeichen; nach fünf Fehlversuchen wird das Konto 15 Minuten gesperrt. Es wird kein Bestätigungs-E-Mail-Versand vorgetäuscht; Konten werden ohne Mailserver direkt bestätigt.
+- Neue Registrierungen erhalten ausschließlich die normale `User`-Rolle. Achtung: `Program.cs` konfiguriert aktuell nur ein Zeichen Mindestkennwortlänge und deaktiviert die Anforderungen an Groß-/Kleinbuchstaben, Ziffern und Sonderzeichen. Eine starke Kennwortrichtlinie ist somit nicht umgesetzt; die Sollrichtlinie ist vor Betriebsfreigabe festzulegen und zu testen. Nach fünf Fehlversuchen wird das Konto 15 Minuten gesperrt. Es wird kein Bestätigungs-E-Mail-Versand vorgetäuscht; Konten werden ohne Mailserver direkt bestätigt.
 - Ein leeres Datenbankprofil braucht beim ersten Start `InitialAdmin:Email` und `InitialAdmin:Password`. Der Bootstrapper erstellt genau beim erstmaligen Aufsetzen einen Administrator. Bei vorhandenen Konten ohne Administrator verweigert die Anwendung den Start, statt stillschweigend einen neuen privilegierten Zugang anzulegen.
 - EF Core verwaltet Identity- und Charaktertabellen mit einer versionierten Migration. Die SQLite-Datei liegt standardmäßig unter `ChummerGen.Web\Data\chummergen.db` (relativ zum Web-Projekt); der Laufzeitstart wendet ausstehende Migrationen an.
 - `/Admin/Users` ist auf Administratoren beschränkt und erlaubt Kontenübersicht sowie Sperren/Entsperren. Eigenes Konto und letzter Administrator lassen sich dort nicht sperren. Administratorrechte können nicht bei der Registrierung ausgewählt werden.
@@ -35,7 +39,7 @@ Die Standardbindung ist nur für lokale Entwicklung gedacht. Die Anwendung noch 
 
 ### Lokaler Erststart
 
-In PowerShell im Repository-Ordner `E:\Github\ChummerGen`:
+In PowerShell im Repository-Ordner `D:\Github\ChummerGenSR4`:
 
 ```powershell
 $env:InitialAdmin__Email = Read-Host "E-Mail des Erstadministrators"

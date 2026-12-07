@@ -186,10 +186,7 @@ public sealed class GearTests
     [Fact]
     public void RealStreetSamuraiChumFileParsesAndCalculatesCorrectly()
     {
-        var chumPath = @"E:\Github\ChummerGen\bin\saves\examples\Street Samurai.chum";
-        Assert.True(File.Exists(chumPath));
-
-        var session = new CharacterSession(ChumSerializer.Parse(File.ReadAllText(chumPath)));
+        var session = new CharacterSession(ChumSerializer.LoadFile(LegacySaveFixtures.StreetSamurai));
         var items = GearModule.GetGearItems(session);
 
         Assert.Equal(16, items.Count);

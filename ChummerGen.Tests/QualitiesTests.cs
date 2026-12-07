@@ -234,28 +234,28 @@ public sealed class QualitiesTests
         Assert.Contains(issues, i => i.Code == "qualities-negative-bp-limit");
     }
 
-    [ReferenceChumFact]
+    [Fact]
     public void ReferenceFile_QualitiesAndImprovements_LoadAccurately()
     {
-        var doc = ChumSerializer.LoadFile(ChumRoundtripTests.ReferenceFilePathForTest);
+        var doc = ChumSerializer.LoadFile(LegacySaveFixtures.StreetSamurai);
         var session = new CharacterSession(doc);
         var manager = new QualitiesManager(session);
 
         var qualities = manager.GetAllQualities();
-        Assert.Equal(12, qualities.Count);
+        Assert.Equal(5, qualities.Count);
 
         var positive = manager.GetPositiveQualities();
         var negative = manager.GetNegativeQualities();
-        Assert.Equal(6, positive.Count);
-        Assert.Equal(6, negative.Count);
+        Assert.Equal(2, positive.Count);
+        Assert.Equal(3, negative.Count);
 
         var improvements = manager.GetQualityImprovements();
-        Assert.Equal(7, improvements.Count);
+        Assert.Equal(4, improvements.Count);
 
         var summary = manager.CalculateSummary();
-        Assert.Equal(35, summary.PositiveBpTotal);
-        Assert.Equal(-30, summary.NegativeBpTotal);
-        Assert.Equal(5, summary.NetBpTotal);
+        Assert.Equal(15, summary.PositiveBpTotal);
+        Assert.Equal(-15, summary.NegativeBpTotal);
+        Assert.Equal(0, summary.NetBpTotal);
     }
 
     private sealed class DummyRuleCatalog : IRuleCatalog

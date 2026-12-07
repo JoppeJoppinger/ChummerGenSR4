@@ -82,18 +82,20 @@ public sealed class ImportTests
         Assert.Contains("verbotene DTD", exception.Message);
     }
 
-    [ReferenceChumFact]
+    [Fact]
     public async Task ReferenceFile_CanBePreviewedAndImported()
     {
         await using var harness = await ImportHarness.CreateAsync();
-        await using var stream = File.OpenRead(ChumRoundtripTests.ReferenceFilePathForTest);
-        var preview = await harness.CreateService(harness.FirstUser.Id).PreviewAsync(
-            Path.GetFileName(ChumRoundtripTests.ReferenceFilePathForTest),
-            stream);
+        var path = LegacySaveFixtures.StreetSamurai;
+        await using var stream = File.OpenRead(path);
+        var service = harness.CreateService(harness.FirstUser.Id);
+        var preview = await service.PreviewAsync(Path.GetFileName(path), stream);
 
-        var saved = await harness.CreateService(harness.FirstUser.Id).SaveAsync(preview);
+        var saved = await service.SaveAsync(preview);
 
-        Assert.False(string.IsNullOrWhiteSpace(saved.ChumXml));
+        Assert.Equal("Street Samurai", preview.Name);
+        Assert.Equal("Human", preview.Metatype);
+        Assert.Equal(await File.ReadAllTextAsync(path), saved.ChumXml);
         Assert.Equal(harness.FirstUser.Id, saved.OwnerId);
     }
 

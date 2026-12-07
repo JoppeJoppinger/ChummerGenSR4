@@ -234,11 +234,7 @@ public sealed class CritterTests
     [Fact]
     public void LegacySaveFile_WarformCheetahs_LoadsCorrectly()
     {
-        const string filePath = @"E:\Github\ChummerGen\bin\saves\Horizon Adventures\Columbian Subterfuge\Warform Cheetahs.chum";
-        if (!File.Exists(filePath))
-            return;
-
-        var doc = ChumSerializer.LoadFile(filePath);
+        var doc = ChumSerializer.LoadFile(LegacySaveFixtures.WarformCheetahs);
         var model = new CritterCharacterModel(doc);
 
         Assert.True(model.IsCritter);

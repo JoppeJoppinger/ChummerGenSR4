@@ -1,26 +1,69 @@
 using System.Xml.Linq;
+using ChummerGen.Domain.Character;
 using ChummerGen.Domain.Chum;
 
 namespace ChummerGen.Tests;
 
 public sealed class ChumRoundtripTests
 {
-    internal const string ReferenceFilePathForTest = @"C:\Users\Joppe\Downloads\FipsDonnerfaust_Verbessert.chum";
-
-    [ReferenceChumFact]
+    [Fact]
     public void ReferenceFile_RoundtripsWithoutLosingXml()
     {
-        var original = ChumSerializer.LoadFile(ReferenceFilePathForTest);
+        var original = ChumSerializer.LoadFile(LegacySaveFixtures.StreetSamurai);
         var serialized = ChumSerializer.Serialize(original);
         var restored = ChumSerializer.Parse(serialized);
 
-        Assert.Equal("467", original.Version);
-        Assert.False(string.IsNullOrWhiteSpace(original.Name));
-        Assert.False(string.IsNullOrWhiteSpace(original.Metatype));
-        Assert.NotNull(original.Karma);
-        Assert.NotNull(original.Nuyen);
-        Assert.NotNull(original.BuildPoints);
+        Assert.Equal("Street Samurai", original.Name);
+        Assert.Equal("Human", original.Metatype);
+        Assert.Equal(0, original.Karma);
+        Assert.Equal(0, original.Nuyen);
+        Assert.Equal(400, original.BuildPoints);
         Assert.True(XNode.DeepEquals(original.Xml.Root, restored.Xml.Root));
+    }
+
+    [Theory]
+    [InlineData("Bounty Hunter")]
+    [InlineData("Combat Mage")]
+    [InlineData("Covert Ops Specialist")]
+    [InlineData("Drone Rigger")]
+    [InlineData("Enforcer")]
+    [InlineData("Face")]
+    [InlineData("Gunslinger Adept")]
+    [InlineData("Hacker")]
+    [InlineData("Occult Investigator")]
+    [InlineData("Radical Eco-Shaman")]
+    [InlineData("Smuggler")]
+    [InlineData("Sprawl Ganger")]
+    [InlineData("Street Samurai")]
+    [InlineData("Street Shaman")]
+    [InlineData("Technomancer")]
+    [InlineData("Weapon Specialist")]
+    public void LegacyExample_RoundtripPreservesEveryOtherFieldAfterAliasEdit(string example)
+    {
+        var document = ChumSerializer.LoadFile(LegacySaveFixtures.Example(example));
+        var expected = new XDocument(document.Xml);
+        AssertAliasEditRoundtrips(document, expected);
+    }
+
+    [Fact]
+    public void LegacyCritter_RoundtripPreservesEveryOtherFieldAfterAliasEdit()
+    {
+        var document = ChumSerializer.LoadFile(LegacySaveFixtures.WarformCheetahs);
+        var expected = new XDocument(document.Xml);
+        AssertAliasEditRoundtrips(document, expected);
+    }
+
+    private static void AssertAliasEditRoundtrips(ChumDocument document, XDocument expected)
+    {
+        const string alias = "Regression <&> SR4";
+        expected.Root!.SetElementValue("alias", alias);
+        var session = new CharacterSession(document);
+        session.Model.Alias = alias;
+
+        var restored = ChumSerializer.Parse(session.Serialize());
+
+        Assert.Equal(alias, restored.Alias);
+        Assert.True(XNode.DeepEquals(expected, restored.Xml), "The roundtrip changed XML outside the alias.");
     }
 
     [Fact]
@@ -68,15 +111,5 @@ public sealed class ChumRoundtripTests
         var exception = Assert.Throws<ChumFormatException>(() => ChumSerializer.Parse("<character />", maxCharacters: 5));
 
         Assert.Contains("Größenlimit", exception.Message);
-    }
-}
-
-[AttributeUsage(AttributeTargets.Method)]
-public sealed class ReferenceChumFactAttribute : FactAttribute
-{
-    public ReferenceChumFactAttribute()
-    {
-        if (!File.Exists(ChumRoundtripTests.ReferenceFilePathForTest))
-            Skip = "Die Referenzdatei ist nicht vorhanden.";
     }
 }
